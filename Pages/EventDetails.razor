@@ -1,0 +1,35 @@
+﻿@page "/events/{Id:int}"
+@inject EventService EventService
+@inject NavigationManager NavigationManager
+@using EventEasy.Models
+
+<h1>Event Details</h1>
+
+@if (eventData == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <h2>@eventData.Name</h2>
+    <p><strong>Date:</strong> @eventData.Date.ToShortDateString()</p>
+    <p><strong>Location:</strong> @eventData.Location</p>
+    <p>@eventData.Description</p>
+
+    <button class="btn btn-secondary mt-3" @onclick="GoBack">← Back to List</button>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Event? eventData;
+
+    protected override async Task OnInitializedAsync()
+    {
+        eventData = await EventService.GetEventByIdAsync(Id);
+    }
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/");
+    }
+}

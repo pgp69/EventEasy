@@ -1,0 +1,77 @@
+﻿@page "/"
+@inject EventService EventService
+@inject NavigationManager NavigationManager
+@using EventEasy.Models
+
+<h1>All Events</h1>
+
+<div class="mb-3">
+    <button class="btn btn-success" @onclick="NavigateToCreate">➕ Add Event</button>
+</div>
+
+@if (events == null)
+{
+    <p>Loading...</p>
+}
+else if (!events.Any())
+{
+    <p>No events found.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Date</th>
+                <th>Location</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var evt in events)
+            {
+                <tr>
+                    <td>@evt.Name</td>
+                    <td>@evt.Date.ToShortDateString()</td>
+                    <td>@evt.Location</td>
+                    <td>
+                        <button class="btn btn-info btn-sm me-1" @onclick="() => NavigateToDetails(evt.Id)">Details</button>
+                        <button class="btn btn-warning btn-sm me-1" @onclick="() => NavigateToEdit(evt.Id)">Edit</button>
+                        <button class="btn btn-danger btn-sm" @onclick="() => DeleteEvent(evt.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Event>? events;
+
+    protected override async Task OnInitializedAsync()
+    {
+        events = await EventService.GetEventsAsync();
+    }
+
+    private void NavigateToCreate()
+    {
+        NavigationManager.NavigateTo("/events/create");
+    }
+
+    private void NavigateToDetails(int id)
+    {
+        NavigationManager.NavigateTo($"/events/{id}");
+    }
+
+    private void NavigateToEdit(int id)
+    {
+        NavigationManager.NavigateTo($"/events/edit/{id}");
+    }
+
+    private async Task DeleteEvent(int id)
+    {
+        await EventService.DeleteEventAsync(id);
+        events = await EventService.GetEventsAsync(); // Refresh list
+    }
+}
